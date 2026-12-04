@@ -35,9 +35,31 @@ def get_cars():
         print("Local file also failed:", e)
         return []
 
-@app.route("/", methods=["GET"])
+@app.route("/")
 def home():
-    return "Car Bot is running!"
+    return """
+    <html><head><title>Car Bot Lagos</title>
+    <style>body{font-family:Arial;max-width:600px;margin:20px auto;padding:10px} #box{border:1px solid #ccc;height:400px;overflow:auto;padding:10px} .me{color:blue} .bot{color:green}</style>
+    </head><body>
+    <h2>🚗 Car Bot - Lagos</h2>
+    <p>Ask me about cars in stock!</p>
+    <div id="box"></div><br>
+    <input id="msg" style="width:80%;padding:10px" placeholder="e.g. Show me Toyota cars">
+    <button onclick="send()" style="padding:10px">Send</button>
+    <script>
+    async function send(){
+      let m=document.getElementById('msg').value;
+      let box=document.getElementById('box');
+      box.innerHTML+='<p class="me"><b>You:</b> '+m+'</p>';
+      document.getElementById('msg').value='';
+      let r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m})});
+      let d=await r.json();
+      box.innerHTML+='<p class="bot"><b>Bot:</b> '+d.reply+'</p>';
+      box.scrollTop=box.scrollHeight; 
+          
+    }
+    </script></body></html>
+    """
 
 @app.route("/chat", methods=["POST"])
 def chat():
