@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify,session
 from flask_cors import CORS
 import csv, io, urllib.request
 from groq import Groq
@@ -6,7 +6,7 @@ import os
 
 app = Flask(__name__)
 CORS(app)
-
+app.secret_key = os.environ.get("SECRET_KEY", "car-bot-secret-123")
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
 # YOUR SHEET ID IS HERE - DO NOT DELETE THIS LINE
@@ -67,7 +67,8 @@ def chat():
     user_msg = data.get("message", "")
     cars = get_cars()
     cars_text = "\n".join([str(c) for c in cars])
-
+    history = session.get("history", [])
+    history_text = "\n".join([f"{m['role']}: {m['content']}" for m in history[-6:]])
     prompt = f"""You are Car Bot - Lagos, a smart AI assistant for a car dealership in Lagos.
 
 YOUR JOB:
@@ -101,8 +102,16 @@ If they give phone, say: "Thanks [Name]! We will call you shortly about the [Car
 5. If you don't know something, say: "Let me check with our sales team, can I get your phone number so they can call you?" - Never make up a car or price.
 
 6. Tone: Short, friendly, Lagos dealer style. Max 3-4 lines per reply. No long paragraphs.
-  {cars_text}
-    User: {user_msg}"""
+7. MEMORY RULE: Remember the last car you mentioned. If user says "that one", "the first one", "it", "that car", they mean the LAST car you showed. Do NOT ask "which car?" again. Continue with that car.
+8.BOOKING FLOW:
+1. When user says "Book a viewing" / "Test drive" / "I want to see it" -> Use the LAST car discussed. Do NOT ask which car.
+2. Ask: "What day - Today or Tomorrow? And your name + phone?"
+3. When they give phone, confirm: "Done! Viewing for 2020 Camry booked. We will call you to confirm."
+4. Save lead to Google Sheets.
+User: {user_msg}
+Assistant:
+"""
+  
 
     res = client.chat.completions.create(
         model="openai/gpt-oss-20b",
