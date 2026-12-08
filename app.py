@@ -109,8 +109,13 @@ If they give phone, say: "Thanks [Name]! We will call you shortly about the [Car
 3. After they answer day, ask ONLY: "What is your name and phone for confirmation?"
 4. After they give phone, confirm: "Done! Viewing for [LAST CAR] on [DAY] booked. We will call you to confirm."
 5. Save lead to Google Sheets.
+
+Cars available:
+{cars_text} 
+
 Conversation so far: 
 {history_text}
+
 User: {user_msg}
 Assistant:
 """
