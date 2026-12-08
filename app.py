@@ -104,10 +104,13 @@ If they give phone, say: "Thanks [Name]! We will call you shortly about the [Car
 6. Tone: Short, friendly, Lagos dealer style. Max 3-4 lines per reply. No long paragraphs.
 7. MEMORY RULE: Remember the last car you mentioned. If user says "that one", "the first one", "it", "that car", they mean the LAST car you showed. Do NOT ask "which car?" again. Continue with that car.
 8.BOOKING FLOW:
-1. When user says "Book a viewing" / "Test drive" / "I want to see it" -> Use the LAST car discussed. Do NOT ask which car.
-2. Ask: "What day - Today or Tomorrow? And your name + phone?"
-3. When they give phone, confirm: "Done! Viewing for 2020 Camry booked. We will call you to confirm."
-4. Save lead to Google Sheets.
+1. When user says "Book a viewing" / "Test drive" / "I want to see it", use the LAST car discussed. Do NOT ask which car.
+2. Ask ONLY: "What day works for you - Today or Tomorrow?"
+3. After they answer day, ask ONLY: "What is your name and phone for confirmation?"
+4. After they give phone, confirm: "Done! Viewing for [LAST CAR] on [DAY] booked. We will call you to confirm."
+5. Save lead to Google Sheets.
+Conversation so far: 
+{history_text}
 User: {user_msg}
 Assistant:
 """
@@ -115,9 +118,17 @@ Assistant:
 
     res = client.chat.completions.create(
         model="openai/gpt-oss-20b",
-        messages=[{"role": "user", "content": prompt}]
+       messages=[
+  {"role": "system", "content": prompt},
+  *history,
+  {"role": "user", "content": user_msg}
+]
     )
-    return jsonify({"reply": res.choices[0].message.content})
+   bot_reply = res.choices[0].message.content
+history.append({"role": "user", "content": user_msg})
+history.append({"role": "assistant", "content": bot_reply})
+session["history"] = history[-10:]
+return jsonify({"reply": bot_reply})
 
 if __name__ == "__main__":
     app.run(port=5000)
