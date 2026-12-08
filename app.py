@@ -67,7 +67,7 @@ def chat():
     user_msg = data.get("message", "")
     cars = get_cars()
     cars_text = "\n".join([str(c) for c in cars])
-    history = session.get("history", [])
+    history = data.get("history", [])[:-1]
     history_text = "\n".join([f"{m['role']}: {m['content']}" for m in history[-6:]])
     prompt = f"""You are Car Bot - Lagos, a smart AI assistant for a car dealership in Lagos.
 
@@ -125,9 +125,6 @@ Assistant:
 ]
     )
    bot_reply = res.choices[0].message.content
-history.append({"role": "user", "content": user_msg})
-history.append({"role": "assistant", "content": bot_reply})
-session["history"] = history[-10:]
 return jsonify({"reply": bot_reply})
 
 if __name__ == "__main__":
