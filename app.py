@@ -121,7 +121,7 @@ Assistant:
 """
   
 
-    res = client.chat.completions.create(
+  res = client.chat.completions.create(
         model="openai/gpt-oss-20b",
         messages=[
   {"role": "system", "content": prompt},
