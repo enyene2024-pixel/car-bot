@@ -48,17 +48,20 @@ def home():
     <input id="msg" style="width:80%;padding:10px" placeholder="e.g. Show me Toyota cars">
     <button onclick="send()" style="padding:10px">Send</button>
     <script>
-    async function send(){
-      let m=document.getElementById('msg').value;
-      let box=document.getElementById('box');
-      box.innerHTML+='<p class="me"><b>You:</b> '+m+'</p>';
-      document.getElementById('msg').value='';
-      let r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m})});
-      let d=await r.json();
-      box.innerHTML+='<p class="bot"><b>Bot:</b> '+d.reply+'</p>';
-      box.scrollTop=box.scrollHeight; 
-          
-    }
+    let history = [];
+async function send(){
+    let m=document.getElementById('msg').value;
+    if(!m) return;
+    let box=document.getElementById('box');
+    box.innerHTML+='<p class="me"><b>You:</b> '+m+'</p>';
+    document.getElementById('msg').value='';
+    history.push({role:'user', content:m});
+    let r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,history:history})});
+    let d=await r.json();
+    history.push({role:'assistant', content:d.reply});
+    box.innerHTML+='<p class="bot"><b>Bot:</b> '+d.reply+'</p>';
+    box.scrollTop=box.scrollHeight;
+}
     </script></body></html>
     """
 
