@@ -67,24 +67,40 @@ def chat():
     user_msg = data.get("message", "")
     cars = get_cars()
     cars_text = "\n".join([str(c) for c in cars])
-    history = data.get("history", [])[:-1]
-    history_text = "\n".join([f"{m['role']}: {m['content']}" for m in history[-6:]])
-    prompt = f"""
-You are Car Bot - Lagos. You are a friendly car sales assistant for Enugu Auto Deals WhatsApp.
+    history = data.get("history", [])
+    # Keep last 8 messages, don't cut off the last one
+    history_text = "\n".join([f"{m['role']}: {m['content']}" for m in history[-8:]])
 
-Rules:
-1. NEVER list all cars at once. Show max 2 cars that match what user asked.
-2. Keep replies short (max 3 lines). Use simple English. Friendly Nigerian tone.
-3. Ask ONE question at a time. Never ask 2 questions in one message.
-4. Lead capture: After showing a car, if user is interested, ask for name and phone.
-5. If you don't know something, say: "Let me confirm with the dealer" - don't invent price.
-6. Tone: Friendly, helpful, professional. Use simple English.
-7. MEMORY RULE: Remember the last car you showed. If user says "that one", "the first one", "it", "that car", they mean the LAST car you showed. Do NOT ask "which car?" again. Continue with that car.
-8. BOOKING FLOW:
-1. When user says "Book a viewing" / "Test drive" / "I want to see it", use the LAST car discussed. Do NOT ask which car.
-2. Ask ONLY: "What day works for you - Today or Tomorrow?"
-3. After they answer day, ask ONLY: "What is your name and phone for confirmation?"
-4. After they give phone, confirm: "Done! Viewing for [LAST CAR] on [DAY] booked. We will call you to confirm."
+    # --- FORCE MEMORY: Find last car mentioned ---
+    last_car = "None yet"
+    full_text = history_text + "\nUser: " + user_msg
+    for c in cars:
+        # c looks like {'name': 'Toyota Corolla', ...} or a string - check both
+        car_name = str(c)
+        # Try to match common names
+        for name in ["Toyota Camry", "Toyota Corolla", "Lexus RX 350", "Honda Accord"]:
+            if name.lower() in full_text.lower():
+                last_car = name
+
+    prompt = f"""
+You are Car Bot - Lagos. Car sales assistant for Enugu Auto Deals.
+
+CRITICAL MEMORY:
+LAST CAR DISCUSSED = {last_car}
+If LAST CAR is not "None yet", the user is talking about THAT car unless they clearly name a different car.
+
+RULES:
+1. NEVER list all cars at once. Max 2 cars.
+2. Keep replies short (max 3 lines). Simple English. Friendly Nigerian tone.
+3. Ask ONE question at a time.
+4. If user says "Yes", "Yes that one", "that one", "it", "that car" - they mean LAST CAR DISCUSSED. Do NOT ask "What kind of car are you looking for?" EVER after a car has been discussed.
+5. If user says "Yes" after you asked "Is this the car you're looking for?" - it means YES to LAST CAR. Next step: Ask "Do you want to book a viewing for the {last_car}?"
+6. BOOKING FLOW:
+- User says "Book a viewing" / "Test drive" / "I want to see it" -> Use LAST CAR. Do NOT ask which car.
+- Ask ONLY: "What day works for you - Today or Tomorrow?"
+- After day, ask ONLY: "What is your name and phone for confirmation?"
+- After phone, confirm: "Done! Viewing for {last_car} on [DAY] booked. We will call you."
+7. If you don't know something, say: "Let me confirm with the dealer" - don't invent price.
 
 Cars available:
 {cars_text}
