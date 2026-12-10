@@ -114,6 +114,16 @@ def chat():
             car = LAST_CAR["name"]
             BOOKING["stage"] = "idle"
             BOOKING["day"] = ""
+            # --- Save to Google Sheet ---
+            try:
+                import requests as req_sheet, datetime
+                req_sheet.post(
+                    "https://sheetdb.io/api/v1/wvcxhs07dyivh",
+                    json={"data": [{"Date": str(datetime.datetime.now()), "Name": user_msg, "Phone": user_msg, "Car": car, "Day": day, "Full Message": user_msg}]},
+                    timeout=5
+                )
+            except:
+                pass
             return jsonify({"reply": f"Done! Viewing for {car} on {day.capitalize()} booked. We will call you to confirm. Thank you!"})
 
     # --- 4. User said YES ---
