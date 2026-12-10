@@ -121,16 +121,16 @@ Assistant:
 """
   
 
-  res = client.chat.completions.create(
+     res = client.chat.completions.create(
         model="openai/gpt-oss-20b",
         messages=[
-  {"role": "system", "content": prompt},
-  *history,
-  {"role": "user", "content": user_msg}
-]
+            {"role": "system", "content": prompt},
+            *history,
+            {"role": "user", "content": user_msg}
+        ]
     )
-   bot_reply = res.choices[0].message.content
-   return jsonify({"reply": bot_reply})
+    bot_reply = res.choices[0].message.content
+    return jsonify({"reply": bot_reply}) 
 
 if __name__ == "__main__":
     app.run(port=5000)
