@@ -77,17 +77,24 @@ def chat():
     history_text = "\n".join([f"{m['role']}: {m['content']}" for m in history[-8:]])
 
     # --- 1. Update LAST_CAR if user named a car ---
-    for name in ["Toyota Camry", "Toyota Corolla", "Lexus RX 350", "Honda Accord", "Camry", "Corolla", "Lexus", "Accord"]:
-        if name.lower() in lower:
-            if name == "Camry":
-                name = "Toyota Camry"
-            if name == "Corolla":
-                name = "Toyota Corolla"
-            if name == "Lexus":
-                name = "Lexus RX 350"
-            if name == "Accord":
-                name = "Honda Accord"
-        LAST_CAR["name"] = name
+        # --- Find LAST CAR from full conversation, not global ---
+    full_text = history_text + "\nUser: " + user_msg
+    full_lower = full_text.lower()
+    last_pos = -1
+    found_car = LAST_CAR["name"]  # fallback
+    for car in ["toyota camry", "toyota corolla", "lexus rx 350", "honda accord"]:
+        pos = full_lower.rfind(car)
+        if pos > last_pos:
+            last_pos = pos
+            if car == "toyota camry":
+                found_car = "Toyota Camry"
+            if car == "toyota corolla":
+                found_car = "Toyota Corolla"
+            if car == "lexus rx 350":
+                found_car = "Lexus RX 350"
+            if car == "honda accord":
+                found_car = "Honda Accord"
+    LAST_CAR["name"] = found_car
 
     # --- 2. BOOKING: User answered the day ---
     if BOOKING["stage"] == "waiting_day" and lower in ["today", "tomorrow"]:
