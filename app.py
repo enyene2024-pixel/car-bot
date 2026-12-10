@@ -11,7 +11,7 @@ client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
 # YOUR SHEET ID IS HERE - DO NOT DELETE THIS LINE
 SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR36wSISnskANMuE-bu861ahKfs6cNw23NzkZI5aM-BhrfugwAM0ez6yFA85uFQ_AMAeE1CjrGUoHh9/pub?output=csv"
-
+LAST_CAR = {"name": "None yet"}
 def get_cars():
     # 1. Try Google Sheets LIVE first
     try:
@@ -61,53 +61,50 @@ def home():
     </script></body></html>
     """
 
+
+
 @app.route("/chat", methods=["POST"])
 def chat():
+    global LAST_CAR
     data = request.get_json()
-    user_msg = data.get("message", "")
+    user_msg = data.get("message", "").strip()
+    lower = user_msg.lower()
     cars = get_cars()
     cars_text = "\n".join([str(c) for c in cars])
     history = data.get("history", [])
-    # Keep last 8 messages, don't cut off the last one
     history_text = "\n".join([f"{m['role']}: {m['content']}" for m in history[-8:]])
 
-    # --- FORCE MEMORY: Find last car mentioned ---
-    last_car = "None yet"
-    full_text = history_text + "\nUser: " + user_msg
-    for c in cars:
-        # c looks like {'name': 'Toyota Corolla', ...} or a string - check both
-        car_name = str(c)
-        # Try to match common names
-        for name in ["Toyota Camry", "Toyota Corolla", "Lexus RX 350", "Honda Accord"]:
-            if name.lower() in full_text.lower():
-                last_car = name
+    # --- Update LAST_CAR if user named a car ---
+    for name in ["Toyota Camry", "Toyota Corolla", "Lexus RX 350", "Honda Accord", "Camry", "Corolla", "Lexus", "Accord"]:
+        if name.lower() in lower:
+            if name in ["Camry"]:
+                name = "Toyota Camry"
+            if name in ["Corolla"]:
+                name = "Toyota Corolla"
+            if name in ["Lexus"]:
+                name = "Lexus RX 350"
+            if name in ["Accord"]:
+                name = "Honda Accord"
+            LAST_CAR["name"] = name
+
+    # --- DETERMINISTIC YES HANDLING - Don't let AI decide ---
+    if lower in ["yes", "yeah", "yep", "yes please", "yes i want", "ok yes"] and LAST_CAR["name"] != "None yet":
+        return jsonify({"reply": f"Great! Do you want to book a viewing for the {LAST_CAR['name']}?"})
+
+    if lower in ["that one", "that car", "it", "the first one", "the second one"] and LAST_CAR["name"] != "None yet":
+        return jsonify({"reply": f"Okay, the {LAST_CAR['name']} - do you want to book a viewing for it?"})
+
+    if "book" in lower or "viewing" in lower or "test drive" in lower:
+        if LAST_CAR["name"] != "None yet":
+            return jsonify({"reply": f"Perfect! For the {LAST_CAR['name']}, what day works for you - Today or Tomorrow?"})
 
     prompt = f"""
 You are Car Bot - Lagos. Car sales assistant for Enugu Auto Deals.
-
-CRITICAL MEMORY:
-LAST CAR DISCUSSED = {last_car}
-If LAST CAR is not "None yet", the user is talking about THAT car unless they clearly name a different car.
-
-RULES:
-1. NEVER list all cars at once. Max 2 cars.
-2. Keep replies short (max 3 lines). Simple English. Friendly Nigerian tone.
-3. Ask ONE question at a time.
-4. If user says "Yes", "Yes that one", "that one", "it", "that car" - they mean LAST CAR DISCUSSED. Do NOT ask "What kind of car are you looking for?" EVER after a car has been discussed.
-5. If user says "Yes" after you asked "Is this the car you're looking for?" - it means YES to LAST CAR. Next step: Ask "Do you want to book a viewing for the {last_car}?"
-6. BOOKING FLOW:
-- User says "Book a viewing" / "Test drive" / "I want to see it" -> Use LAST CAR. Do NOT ask which car.
-- Ask ONLY: "What day works for you - Today or Tomorrow?"
-- After day, ask ONLY: "What is your name and phone for confirmation?"
-- After phone, confirm: "Done! Viewing for {last_car} on [DAY] booked. We will call you."
-7. If you don't know something, say: "Let me confirm with the dealer" - don't invent price.
-
-Cars available:
-{cars_text}
-
-Conversation so far:
-{history_text}
-
+LAST CAR DISCUSSED = {LAST_CAR['name']}
+If user says Yes / that one / it, they mean LAST CAR. NEVER ask "What kind of car are you looking for?" if LAST CAR is not "None yet".
+Keep replies short (max 3 lines). Ask ONE question at a time.
+Cars: {cars_text}
+History: {history_text}
 User: {user_msg}
 Assistant:
 """
