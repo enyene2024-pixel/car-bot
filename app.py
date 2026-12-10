@@ -12,6 +12,7 @@ client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 # YOUR SHEET ID IS HERE - DO NOT DELETE THIS LINE
 SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR36wSISnskANMuE-bu861ahKfs6cNw23NzkZI5aM-BhrfugwAM0ez6yFA85uFQ_AMAeE1CjrGUoHh9/pub?output=csv"
 LAST_CAR = {"name": "None yet"}
+BOOKING = {"stage": "idle", "day": ""}
 def get_cars():
     # 1. Try Google Sheets LIVE first
     try:
@@ -66,6 +67,7 @@ def home():
 @app.route("/chat", methods=["POST"])
 def chat():
     global LAST_CAR
+    global BOOKING
     data = request.get_json()
     user_msg = data.get("message", "").strip()
     lower = user_msg.lower()
@@ -74,30 +76,58 @@ def chat():
     history = data.get("history", [])
     history_text = "\n".join([f"{m['role']}: {m['content']}" for m in history[-8:]])
 
-    # --- Update LAST_CAR if user named a car ---
+    # --- 1. Update LAST_CAR if user named a car ---
     for name in ["Toyota Camry", "Toyota Corolla", "Lexus RX 350", "Honda Accord", "Camry", "Corolla", "Lexus", "Accord"]:
         if name.lower() in lower:
-            if name in ["Camry"]:
+            if name == "Camry":
                 name = "Toyota Camry"
-            if name in ["Corolla"]:
+            if name == "Corolla":
                 name = "Toyota Corolla"
-            if name in ["Lexus"]:
+            if name == "Lexus":
                 name = "Lexus RX 350"
-            if name in ["Accord"]:
+            if name == "Accord":
                 name = "Honda Accord"
-            LAST_CAR["name"] = name
+        LAST_CAR["name"] = name
 
-    # --- DETERMINISTIC YES HANDLING - Don't let AI decide ---
+    # --- 2. BOOKING: User answered the day ---
+    if BOOKING["stage"] == "waiting_day" and lower in ["today", "tomorrow"]:
+        BOOKING["day"] = lower
+        BOOKING["stage"] = "waiting_contact"
+        return jsonify({"reply": f"Perfect! {lower.capitalize()} for the {LAST_CAR['name']}. What is your name and phone for confirmation?"})
+
+    # --- 3. BOOKING: User gave name + phone ---
+    if BOOKING["stage"] == "waiting_contact":
+        # If message has numbers (phone) - treat as contact
+        has_number = any(ch.isdigit() for ch in user_msg)
+        if has_number:
+            day = BOOKING["day"]
+            car = LAST_CAR["name"]
+            BOOKING["stage"] = "idle"
+            BOOKING["day"] = ""
+            return jsonify({"reply": f"Done! Viewing for {car} on {day.capitalize()} booked. We will call you to confirm. Thank you!"})
+
+    # --- 4. User said YES ---
     if lower in ["yes", "yeah", "yep", "yes please", "yes i want", "ok yes"] and LAST_CAR["name"] != "None yet":
-        return jsonify({"reply": f"Great! Do you want to book a viewing for the {LAST_CAR['name']}?"})
+        if BOOKING["stage"] == "idle":
+            BOOKING["stage"] = "waiting_day"
+            return jsonify({"reply": f"Great! For the {LAST_CAR['name']}, what day works for you - Today or Tomorrow?"})
+        # If we are already waiting for day/contact, don't loop - just repeat the question
+        if BOOKING["stage"] == "waiting_day":
+            return jsonify({"reply": f"For the {LAST_CAR['name']}, what day works for you - Today or Tomorrow?"})
+        if BOOKING["stage"] == "waiting_contact":
+            return jsonify({"reply": "Please send your name and phone for confirmation."})
 
+    # --- 5. User said THAT ONE / IT ---
     if lower in ["that one", "that car", "it", "the first one", "the second one"] and LAST_CAR["name"] != "None yet":
         return jsonify({"reply": f"Okay, the {LAST_CAR['name']} - do you want to book a viewing for it?"})
 
-    if "book" in lower or "viewing" in lower or "test drive" in lower:
+    # --- 6. User said BOOK / VIEWING / TEST DRIVE ---
+    if "book" in lower or "viewing" in lower or "test drive" in lower or "test-drive" in lower:
         if LAST_CAR["name"] != "None yet":
+            BOOKING["stage"] = "waiting_day"
             return jsonify({"reply": f"Perfect! For the {LAST_CAR['name']}, what day works for you - Today or Tomorrow?"})
 
+    # --- 7. Normal AI reply ---
     prompt = f"""
 You are Car Bot - Lagos. Car sales assistant for Enugu Auto Deals.
 LAST CAR DISCUSSED = {LAST_CAR['name']}
@@ -109,7 +139,7 @@ User: {user_msg}
 Assistant:
 """
     res = client.chat.completions.create(
-        model="openai/gpt-oss-20b",
+        model="llama-3.3-70b-versatile",
         messages=[
             {"role": "system", "content": prompt},
             *history,
