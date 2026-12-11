@@ -123,7 +123,7 @@ if found_car:
     if BOOKING["stage"] == "waiting_contact":
         # If message has numbers (phone) - treat as contact
         has_number = any(ch.isdigit() for ch in user_msg)
-        if has_number:
+    if has_number:
              # Save the confirmed lead
     day = BOOKING["day"]
     car = LAST_CAR["name"]
