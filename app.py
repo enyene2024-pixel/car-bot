@@ -91,20 +91,27 @@ def chat():
     full_text = history_text + "\nUser: " + user_msg
     full_lower = full_text.lower()
     last_pos = -1
-    found_car = LAST_CAR["name"]  # fallback
-    for car in ["toyota camry", "toyota corolla", "lexus rx 350", "honda accord"]:
-        pos = full_lower.rfind(car)
-        if pos > last_pos:
-            last_pos = pos
-            if car == "toyota camry":
-                found_car = "Toyota Camry"
-            if car == "toyota corolla":
-                found_car = "Toyota Corolla"
-            if car == "lexus rx 350":
-                found_car = "Lexus RX 350"
-            if car == "honda accord":
-                found_car = "Honda Accord"
+    car_aliases = {
+    "camry": "Toyota Camry",
+    "toyota camry": "Toyota Camry",
+    "corolla": "Toyota Corolla",
+    "toyota corolla": "Toyota Corolla",
+    "lexus rx 350": "Lexus RX 350",
+    "rx 350": "Lexus RX 350",
+    "honda accord": "Honda Accord",
+    "accord": "Honda Accord"
+}
+
+found_car = None
+
+for keyword, car_name in car_aliases.items():
+    if keyword in full_lower:
+        found_car = car_name
+        break
+
+if found_car:
     LAST_CAR["name"] = found_car
+    LAST_CAR["confirmed"] = True
 
     # --- 2. BOOKING: User answered the day ---
     if BOOKING["stage"] == "waiting_day" and lower in ["today", "tomorrow"]:
