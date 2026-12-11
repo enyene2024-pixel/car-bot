@@ -80,7 +80,14 @@ def chat():
     history_text = "\n".join([f"{m['role']}: {m['content']}" for m in history[-8:]])
 
     # --- 1. Update LAST_CAR if user named a car ---
-        # --- Find LAST CAR from full conversation, not global ---
+    # --- FIX: Silly questions - don't trigger booking ---
+    if any(w in lower for w in ["fire resistant", "fly", "flying", "swim", "swimming", "under water", "bulletproof"]):
+        return jsonify({"reply": "Haha no, our cars can't fly or swim, but they can take you anywhere in Enugu comfortably! Do you want to book one for today or tomorrow?"})
+    
+    # --- FIX: If booking already done, don't start new one on "yes" ---
+    if BOOKING["stage"] == "done" and lower in ["yes", "yeah", "ok", "okay"]:
+        return jsonify({"reply": "Your booking is already saved! Do you want to book another car, or ask something else?"})   
+    # --- Find LAST CAR from full conversation, not global ---
     full_text = history_text + "\nUser: " + user_msg
     full_lower = full_text.lower()
     last_pos = -1
