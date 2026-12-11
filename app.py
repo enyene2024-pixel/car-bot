@@ -128,7 +128,7 @@ def chat():
         form_data = {
             "entry.351578242": name,
             "entry.574742759": phone,
-            "entry.1358937878": LAST_CAR.get("name", "")
+            "entry.1358937878": LAST_CAR.get("name", ""),
             "entry.1513330925": BOOKING.get("day", ""),
             "submit": "Submit"
         }
