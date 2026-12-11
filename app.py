@@ -130,14 +130,13 @@ def chat():
             "entry.574742759": phone,
             "entry.1358937878": LAST_CAR.get("name", ""),
             "entry.1513330925": day,
-            "entry.160277542": "Booked via Botpress bot",
+            "entry.1513330925": BOOKING.get("day", ""),
             "submit": "Submit"
         }
         req_form.post(form_url, data=form_data, timeout=10)
     except:
         pass
-    return jsonify({"reply": f"Done! Viewing for {car} on {day.capitalize()} booked. We will call you to confirm. Thank you!"})
-
+    return jsonify({"reply": f"Done! Viewing for {LAST_CAR.get('name','car')} on {BOOKING.get('day','today').capitalize()} booked. We will call you to confirm. Thank you!"})
     # --- 4. User said YES ---
     if lower in ["yes", "yeah", "yep", "yes please", "yes i want", "ok yes"] and LAST_CAR["name"] != "None yet":
         if BOOKING["stage"] == "idle":
