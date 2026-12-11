@@ -114,15 +114,15 @@ if found_car:
     LAST_CAR["confirmed"] = True
 
     # --- 2. BOOKING: User answered the day ---
-    if BOOKING["stage"] == "waiting_day" and lower in ["today", "tomorrow"]:
-        BOOKING["day"] = lower
-        BOOKING["stage"] = "waiting_contact"
-        return jsonify({"reply": f"Perfect! {lower.capitalize()} for the {LAST_CAR['name']}. What is your name and phone for confirmation?"})
+if BOOKING["stage"] == "waiting_day" and lower in ["today", "tomorrow"]:
+    BOOKING["day"] = lower
+    BOOKING["stage"] = "waiting_contact"
+    return jsonify({"reply": f"Perfect! {lower.capitalize()} for the {LAST_CAR['name']}. What is your name and phone for confirmation?"})
 
-    # --- 3. BOOKING: User gave name + phone ---
-    if BOOKING["stage"] == "waiting_contact":
-        # If message has numbers (phone) - treat as contact
-        has_number = any(ch.isdigit() for ch in user_msg)
+# --- 3. BOOKING: User gave name + phone ---
+if BOOKING["stage"] == "waiting_contact":
+    # If message has numbers (phone) - treat as contact
+    has_number = any(ch.isdigit() for ch in user_msg)
     if has_number:
         # Save the confirmed lead
         day = BOOKING["day"]
