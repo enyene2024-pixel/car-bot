@@ -141,12 +141,12 @@ if BOOKING["stage"] == "waiting_contact":
         except Exception as e:
             print("Sheet save failed:", e)
 
-        final_car = LAST_CAR.get("name")
-        LAST_CAR["confirmed"] = False
-        BOOKING["stage"] = "idle"
-        BOOKING["day"] = ""   
-        return jsonify({"reply": f"Done! Viewing for {final_car} on {final_day.capitalize()} booked. We will call you to confirm. Thank you!"})
-    # --- 4. User said YES ---
+            final_car = LAST_CAR.get("name")
+            LAST_CAR["confirmed"] = False
+            BOOKING["stage"] = "idle"
+            BOOKING["day"] = ""   
+            return jsonify({"reply": f"Done! Viewing for {final_car} on {final_day.capitalize()} booked. We will call you to confirm. Thank you!"})
+       # --- 4. User said YES ---
     if lower in ["yes", "yeah", "yep", "yes please", "yes i want", "ok yes"] and LAST_CAR["name"] != "None yet":
         if BOOKING["stage"] == "idle":
             BOOKING["stage"] = "waiting_day"
