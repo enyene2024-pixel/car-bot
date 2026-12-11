@@ -117,7 +117,7 @@ if found_car:
     if BOOKING["stage"] == "waiting_day":
         BOOKING["day"] = lower
         BOOKING["stage"] = "waiting_contact"
-        return jsonify({"reply": "Perfect! Got it. What is your name and phone?"})
+        return jsonify({"reply": "Perfect,  What is your name and phone?"})
 # --- 3. BOOKING: User gave name + phone ---
 if BOOKING["stage"] == "waiting_contact":
     # If message has numbers (phone) - treat as contact
