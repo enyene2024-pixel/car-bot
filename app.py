@@ -121,17 +121,22 @@ def chat():
             car = LAST_CAR["name"]
             BOOKING["stage"] = "idle"
             BOOKING["day"] = ""
-            # --- Save to Google Sheet ---
-            try:
-                import requests as req_sheet, datetime
-                req_sheet.post(
-                    "https://sheetdb.io/api/v1/wvcxhs07dyivh",
-                    json={"data": [{"Date": str(datetime.datetime.now()), "Name": user_msg, "Phone": user_msg, "Car": car, "Day": day, "Full Message": user_msg}]},
-                    timeout=5
-                )
-            except:
-                pass
-            return jsonify({"reply": f"Done! Viewing for {car} on {day.capitalize()} booked. We will call you to confirm. Thank you!"})
+                # --- Save to Google Sheet via Google Form (works) ---
+    try:
+        import requests as req_form
+        form_url = "https://docs.google.com/forms/d/e/1FAIpQLSdUEaz1LMyxqsALKTTPwa24ETs8yVFyhSW-9IPx3C0jjorE1g/formResponse"
+        form_data = {
+            "entry.351578242": name,
+            "entry.574742759": phone,
+            "entry.1358937878": LAST_CAR.get("name", ""),
+            "entry.1513330925": day,
+            "entry.160277542": "Booked via Botpress bot",
+            "submit": "Submit"
+        }
+        req_form.post(form_url, data=form_data, timeout=10)
+    except:
+        pass
+    return jsonify({"reply": f"Done! Viewing for {car} on {day.capitalize()} booked. We will call you to confirm. Thank you!"})
 
     # --- 4. User said YES ---
     if lower in ["yes", "yeah", "yep", "yes please", "yes i want", "ok yes"] and LAST_CAR["name"] != "None yet":
