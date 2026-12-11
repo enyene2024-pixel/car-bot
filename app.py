@@ -114,11 +114,10 @@ if found_car:
     LAST_CAR["confirmed"] = True
 
     # --- 2. BOOKING: User answered the day ---
-if BOOKING["stage"] == "waiting_day" and lower in ["today", "tomorrow"]:
-    BOOKING["day"] = lower
-    BOOKING["stage"] = "waiting_contact"
-    return jsonify({"reply": f"Perfect! {lower.capitalize()} for the {LAST_CAR['name']}. What is your name and phone for confirmation?"})
-
+    if BOOKING["stage"] == "waiting_day":
+        BOOKING["day"] = lower
+        BOOKING["stage"] = "waiting_contact"
+        return jsonify({"reply": "Perfect! Got it. What is your name and phone?"})
 # --- 3. BOOKING: User gave name + phone ---
 if BOOKING["stage"] == "waiting_contact":
     # If message has numbers (phone) - treat as contact
