@@ -126,13 +126,14 @@ def chat():
         import requests as req_form
         form_url = "https://docs.google.com/forms/d/e/1FAIpQLSdUEaz1LMyxqsALKTTPwa24ETs8yVFyhSW-9IPx3C0jjorE1g/formResponse"
         form_data = {
-            "entry.351578242": name,
-            "entry.574742759": phone,
-            "entry.1358937878": LAST_CAR.get("name", ""),
-            "entry.1513330925": BOOKING.get("day", ""),
-            "submit": "Submit"
-        }
-        req_form.post(form_url, data=form_data, timeout=10)
+    "entry.360609676": name,
+    "entry.2042602231": phone,
+    "entry.1075566173": LAST_CAR.get("name", ""),
+    "entry.1792460431": BOOKING.get("day", ""),
+    "entry.1864518171": "Booked via Bot",
+    "submit": "Submit"
+}
+requests.post("https://docs.google.com/forms/d/e/1FAIpQLSchsCmHR9pfW-agly7RyQ_DPVACXvQjfC6QO6rtIOeZZzoirw/formResponse", data=form_data, timeout=10)
     except:
         pass
     final_car = LAST_CAR.get("name", "car")
