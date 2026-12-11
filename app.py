@@ -117,32 +117,28 @@ def chat():
         # If message has numbers (phone) - treat as contact
         has_number = any(ch.isdigit() for ch in user_msg)
         if has_number:
-            day = BOOKING["day"]
-            car = LAST_CAR["name"]
-            BOOKING["stage"] = "idle"
-            BOOKING["day"] = ""
-                # --- Save to Google Sheet via Google Form (works) ---
+             # Save the confirmed lead
+    day = BOOKING["day"]
+    car = LAST_CAR["name"]
+
     try:
         import requests as req_form
-        form_url = "https://docs.google.com/forms/d/e/1FAIpQLSdUEaz1LMyxqsALKTTPwa24ETs8yVFyhSW-9IPx3C0jjorE1g/formResponse"
+        form_url = "https://docs.google.com/forms/d/e/1FAIpQLSchsCmHR9pfW-agly7RyQ_DPVACXvQjfC6QO6rtIOeZZzoirw/formResponse"
         form_data = {
-    "entry.360609676": name,
-    "entry.2042602231": phone,
-    "entry.1075566173": LAST_CAR.get("name", ""),
-    "entry.1792460431": BOOKING.get("day", ""),
-    "entry.1864518171": "Booked via Bot",
-    "submit": "Submit"
-}
-requests.post("https://docs.google.com/forms/d/e/1FAIpQLSchsCmHR9pfW-agly7RyQ_DPVACXvQjfC6QO6rtIOeZZzoirw/formResponse", data=form_data, timeout=10)
-    except:
-        pass
-    final_car = LAST_CAR.get("name", "car")
-    final_day = BOOKING.get("day", "today")
-    # --- Save to Sheet uses final_car, final_day ---
-    # --- Reset ---
+            "entry.360609676": name,
+            "entry.2042602231": phone,
+            "entry.1075566173": car,
+            "entry.1792460431": day,
+            "entry.1864518171": "Booked via Bot",
+        }
+        req_form.post(form_url, data=form_data, timeout=10)
+    except Exception as e:
+        print("Sheet save failed:", e)
+
+    final_car = LAST_CAR.get("name")
+    LAST_CAR["confirmed"] = False
     BOOKING["stage"] = "idle"
-    BOOKING["day"] = ""
-    LAST_CAR["name"] = None
+    BOOKING["day"] = ""   
     return jsonify({"reply": f"Done! Viewing for {final_car} on {final_day.capitalize()} booked. We will call you to confirm. Thank you!"})
     # --- 4. User said YES ---
     if lower in ["yes", "yeah", "yep", "yes please", "yes i want", "ok yes"] and LAST_CAR["name"] != "None yet":
