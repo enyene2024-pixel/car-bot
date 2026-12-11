@@ -128,15 +128,21 @@ def chat():
         form_data = {
             "entry.351578242": name,
             "entry.574742759": phone,
-            "entry.1358937878": LAST_CAR.get("name", ""),
-            "entry.1513330925": day,
+            "entry.1358937878": LAST_CAR.get("name", "")
             "entry.1513330925": BOOKING.get("day", ""),
             "submit": "Submit"
         }
         req_form.post(form_url, data=form_data, timeout=10)
     except:
         pass
-    return jsonify({"reply": f"Done! Viewing for {LAST_CAR.get('name','car')} on {BOOKING.get('day','today').capitalize()} booked. We will call you to confirm. Thank you!"})
+    final_car = LAST_CAR.get("name", "car")
+    final_day = BOOKING.get("day", "today")
+    # --- Save to Sheet uses final_car, final_day ---
+    # --- Reset ---
+    BOOKING["stage"] = "idle"
+    BOOKING["day"] = ""
+    LAST_CAR["name"] = None
+    return jsonify({"reply": f"Done! Viewing for {final_car} on {final_day.capitalize()} booked. We will call you to confirm. Thank you!"})
     # --- 4. User said YES ---
     if lower in ["yes", "yeah", "yep", "yes please", "yes i want", "ok yes"] and LAST_CAR["name"] != "None yet":
         if BOOKING["stage"] == "idle":
