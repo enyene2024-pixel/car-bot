@@ -53,7 +53,7 @@ def chat():
     User: {user_msg}"""
 
     res = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-20b",
         messages=[{"role": "user", "content": prompt}]
     )
     return jsonify({"reply": res.choices[0].message.content})
