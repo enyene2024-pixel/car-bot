@@ -134,7 +134,7 @@ def chat():
 
             try:
                 import requests as req_form
-                form_url = "https://docs.google.com/forms/d/e/1FAIpQLSchsCmHR9pfW-agly7RyQ_DPVACXvQjfC6QO6rtIOeZZzoirw/formResponse"
+                form_url = "https://docs.google.com/forms/d/e/1FAIpQLSchsCmHR9pfW-agly7RyQ_DPVACXvQjfC6QO6rtIOeZZzoirw/formResponse"  
                 form_data = {
                     "entry.360609676": name,
                     "entry.2042602231": phone,
